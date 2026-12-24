@@ -12,5 +12,9 @@
   "vatValidationRequired": "Veuillez cliquer sur Valider pour vérifier votre numéro de TVA avant de continuer.",
   "vatVerificationFailed": "Impossible de vérifier votre numéro de TVA pour le moment. Veuillez réessayer.",
   "blockProgressNotEnabled": "Pour bloquer le paiement jusqu'à la vérification de la TVA, activez le blocage dans les paramètres de comportement du paiement.",
-  "metafieldChangesAreNotSupported": "Les modifications de métachamps de panier ne sont pas prises en charge dans cette commande."
+  "metafieldChangesAreNotSupported": "Les modifications de métachamps de panier ne sont pas prises en charge dans cette commande.",
+  "vatBlockReason": "Numéro de TVA non vérifié",
+  "vatMissingCountryCode": "Commencez le numéro de TVA par le code pays, par exemple BE0123456789.",
+  "vatUnverifiedHeading": "Numéro de TVA enregistré pour vérification",
+  "vatUnverifiedMessage": "Nous n'avons pas pu vérifier ce numéro de TVA automatiquement pour le moment. Vous pouvez continuer ; il a été ajouté à votre commande et sera vérifié manuellement."
 }
