@@ -40,8 +40,19 @@ A VIES outage never stops a sale: numbers that cannot be checked go through flag
 ## Limitations
 
 - VIES covers the 27 EU member states and Northern Ireland (`XI`). UK, Swiss and Norwegian numbers get the offline format check, then are saved as `unverified` for a manual check. Other countries are saved as `unverified` without a local check.
-- The app records and verifies the number. It does not change taxes (for example, EU reverse charge); that needs a tax exemption or tax setting on the store.
+- The app records and verifies the number. It does not change taxes itself; see [Reverse charge](#reverse-charge).
 - The check runs in the buyer's browser. Treat `verified` as a convenience for the merchant, not as proof for tax purposes.
+
+## Reverse charge
+
+For the EU/UK reverse charge tax exemption, use Shopify's native **Company VAT number** field (Settings → Checkout), available to stores that use Shopify Tax in the EU or UK. Shopify validates the number, removes VAT on eligible cross-border orders and adds the reverse charge note to the VAT invoice.
+
+This app does not duplicate that logic, because applying tax exemptions correctly depends on fulfillment location, destination and Shopify Tax settings. It complements it with:
+
+- an instant format and check-digit check that catches typos before any registry call;
+- a manual-review path when VIES is unavailable, instead of blocking the sale;
+- a `verified` / `unverified` status pinned on every order as an audit trail;
+- format checks for UK, Swiss and Norwegian numbers.
 
 ## Development
 
