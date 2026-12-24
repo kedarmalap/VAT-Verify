@@ -37,6 +37,10 @@ block_progress = true
 namespace = "$app:vat-verify"
 key = "vat_number"
 
+[[extensions.metafields]]
+namespace = "$app:vat-verify"
+key = "vat_status"
+
 # Defines settings that will be collected from merchants installing
 # your extension. Learn more:
 # https://shopify.dev/docs/api/checkout-ui-extensions/latest/configuration#settings-definition

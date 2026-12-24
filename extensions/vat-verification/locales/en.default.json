@@ -12,5 +12,9 @@
   "vatValidationRequired": "Please click Validate to verify your VAT number before continuing.",
   "vatVerificationFailed": "Unable to verify your VAT number right now. Please try again.",
   "blockProgressNotEnabled": "To block checkout until VAT is verified, enable blocking in Checkout behavior settings.",
-  "metafieldChangesAreNotSupported": "Cart metafield changes are not supported in this checkout."
+  "metafieldChangesAreNotSupported": "Cart metafield changes are not supported in this checkout.",
+  "vatBlockReason": "VAT number not verified",
+  "vatMissingCountryCode": "Start the VAT number with its country code, for example BE0123456789.",
+  "vatUnverifiedHeading": "VAT number saved for review",
+  "vatUnverifiedMessage": "We couldn't verify this VAT number automatically right now. You can continue; it has been added to your order and will be checked manually."
 }

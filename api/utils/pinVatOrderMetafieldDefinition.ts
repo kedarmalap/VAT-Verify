@@ -1,5 +1,4 @@
 const VAT_METAFIELD_NAMESPACE = "$app:vat-verify";
-const VAT_METAFIELD_KEY = "vat_number";
 
 type ShopifyGraphqlClient = {
   graphql: (
@@ -8,13 +7,48 @@ type ShopifyGraphqlClient = {
   ) => Promise<Record<string, unknown>>;
 };
 
+type Logger = {
+  info: (obj: unknown, msg: string) => void;
+  warn: (obj: unknown, msg: string) => void;
+};
+
+type UserError = { code?: string | null; field?: string[] | null; message: string };
+
 /**
- * Ensures the app-owned $app:vat-verify.vat_number order metafield definition
- * exists and is pinned on order pages in Shopify Admin.
+ * Order metafields written by the checkout extension. Both are copied from the
+ * cart to the order (cartToOrderCopyable) and pinned on the order page.
+ */
+const VAT_ORDER_METAFIELDS = [
+  {
+    key: "vat_number",
+    name: "VAT Number",
+    description: "VAT number entered at checkout",
+  },
+  {
+    key: "vat_status",
+    name: "VAT Status",
+    description:
+      "verified = confirmed by the EU VIES registry; unverified = could not be checked automatically (registry unavailable or non-EU number), check manually",
+  },
+];
+
+/**
+ * Ensures the app-owned VAT order metafield definitions exist and are pinned
+ * on order pages in Shopify Admin. Safe to run on every install/reinstall.
  */
 export async function ensureVatOrderMetafieldDefinition(
   shopify: ShopifyGraphqlClient,
-  logger: { info: (obj: unknown, msg: string) => void; warn: (obj: unknown, msg: string) => void },
+  logger: Logger,
+) {
+  for (const field of VAT_ORDER_METAFIELDS) {
+    await ensureDefinition(shopify, logger, field);
+  }
+}
+
+async function ensureDefinition(
+  shopify: ShopifyGraphqlClient,
+  logger: Logger,
+  field: { key: string; name: string; description: string },
 ) {
   try {
     const result = (await shopify.graphql(
@@ -37,10 +71,10 @@ export async function ensureVatOrderMetafieldDefinition(
     `,
       {
         definition: {
-          name: "VAT Number",
+          name: field.name,
           namespace: VAT_METAFIELD_NAMESPACE,
-          key: VAT_METAFIELD_KEY,
-          description: "Verified VAT number entered at checkout",
+          key: field.key,
+          description: field.description,
           type: "single_line_text_field",
           ownerType: "ORDER",
           pin: true,
@@ -57,30 +91,21 @@ export async function ensureVatOrderMetafieldDefinition(
     )) as {
       metafieldDefinitionCreate?: {
         createdDefinition?: { id: string; namespace: string; key: string; pinnedPosition?: number | null } | null;
-        userErrors?: { code?: string | null; field?: string[] | null; message: string }[];
+        userErrors?: UserError[];
       };
     };
 
     const userErrors = result.metafieldDefinitionCreate?.userErrors ?? [];
-    const alreadyExists = userErrors.some(
-      (e) =>
-        e.code === "TAKEN" ||
-        e.message.toLowerCase().includes("already exists"),
-    );
+    const isAlreadyExists = (e: UserError) =>
+      e.code === "TAKEN" || e.message.toLowerCase().includes("already exists");
 
-    if (alreadyExists) {
-      await pinExistingVatOrderMetafieldDefinition(shopify, logger);
+    if (userErrors.some(isAlreadyExists)) {
+      await pinExistingDefinition(shopify, logger, field.key);
       return;
     }
 
-    const realErrors = userErrors.filter(
-      (e) =>
-        e.code !== "TAKEN" &&
-        !e.message.toLowerCase().includes("already exists"),
-    );
-
-    if (realErrors.length > 0) {
-      logger.warn({ userErrors: realErrors }, "Failed to create VAT order metafield definition");
+    if (userErrors.length > 0) {
+      logger.warn({ key: field.key, userErrors }, "Failed to create VAT order metafield definition");
       return;
     }
 
@@ -91,13 +116,14 @@ export async function ensureVatOrderMetafieldDefinition(
       );
     }
   } catch (error) {
-    logger.warn({ error }, "Could not ensure VAT order metafield definition");
+    logger.warn({ key: field.key, error }, "Could not ensure VAT order metafield definition");
   }
 }
 
-async function pinExistingVatOrderMetafieldDefinition(
+async function pinExistingDefinition(
   shopify: ShopifyGraphqlClient,
-  logger: { info: (obj: unknown, msg: string) => void; warn: (obj: unknown, msg: string) => void },
+  logger: Logger,
+  key: string,
 ) {
   const result = (await shopify.graphql(
     `#graphql
@@ -120,22 +146,20 @@ async function pinExistingVatOrderMetafieldDefinition(
     {
       identifier: {
         namespace: VAT_METAFIELD_NAMESPACE,
-        key: VAT_METAFIELD_KEY,
+        key,
         ownerType: "ORDER",
       },
     },
   )) as {
     metafieldDefinitionPin?: {
       pinnedDefinition?: { id: string; namespace: string; key: string; pinnedPosition?: number | null } | null;
-      userErrors?: { code?: string | null; field?: string[] | null; message: string }[];
+      userErrors?: UserError[];
     };
   };
 
   const userErrors = result.metafieldDefinitionPin?.userErrors ?? [];
   const alreadyPinned = userErrors.some(
-    (e) =>
-      e.code === "ALREADY_PINNED" ||
-      e.message.toLowerCase().includes("already pinned"),
+    (e) => e.code === "ALREADY_PINNED" || e.message.toLowerCase().includes("already pinned"),
   );
 
   if (alreadyPinned) {
@@ -143,7 +167,7 @@ async function pinExistingVatOrderMetafieldDefinition(
   }
 
   if (userErrors.length > 0) {
-    logger.warn({ userErrors }, "Failed to pin VAT order metafield definition");
+    logger.warn({ key, userErrors }, "Failed to pin VAT order metafield definition");
     return;
   }
 
