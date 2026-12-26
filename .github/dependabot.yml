@@ -1,0 +1,23 @@
+# Dependabot: one grouped PR per week instead of one PR per package.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # Routine minor and patch bumps in a single PR
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      # Security fixes, also grouped
+      security-minor-and-patch:
+        applies-to: security-updates
+        update-types: ["minor", "patch"]
+    ignore:
+      # Gadget's app template is built on React Router 7; majors need a manual upgrade
+      - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@react-router/*"
+        update-types: ["version-update:semver-major"]
