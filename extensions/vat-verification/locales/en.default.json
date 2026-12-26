@@ -16,5 +16,6 @@
   "vatBlockReason": "VAT number not verified",
   "vatMissingCountryCode": "Start the VAT number with its country code, for example BE0123456789.",
   "vatUnverifiedHeading": "VAT number saved for review",
-  "vatUnverifiedMessage": "We couldn't verify this VAT number automatically right now. You can continue; it has been added to your order and will be checked manually."
+  "vatUnverifiedMessage": "We couldn't verify this VAT number automatically right now. You can continue; it has been added to your order and will be checked manually.",
+  "vatInvalidFormat": "This VAT number has a typo or the wrong format for its country. Please check it and try again."
 }

@@ -16,5 +16,6 @@
   "vatBlockReason": "Numéro de TVA non vérifié",
   "vatMissingCountryCode": "Commencez le numéro de TVA par le code pays, par exemple BE0123456789.",
   "vatUnverifiedHeading": "Numéro de TVA enregistré pour vérification",
-  "vatUnverifiedMessage": "Nous n'avons pas pu vérifier ce numéro de TVA automatiquement pour le moment. Vous pouvez continuer ; il a été ajouté à votre commande et sera vérifié manuellement."
+  "vatUnverifiedMessage": "Nous n'avons pas pu vérifier ce numéro de TVA automatiquement pour le moment. Vous pouvez continuer ; il a été ajouté à votre commande et sera vérifié manuellement.",
+  "vatInvalidFormat": "Ce numéro de TVA contient une faute de frappe ou n'a pas le bon format pour son pays. Veuillez le vérifier et réessayer."
 }

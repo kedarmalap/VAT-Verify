@@ -5,6 +5,24 @@ import {
   useBuyerJourneyIntercept,
   useExtensionCapability,
 } from '@shopify/ui-extensions/checkout/preact';
+import {
+  checkVAT,
+  austria, belgium, bulgaria, croatia, cyprus, czechRepublic, denmark,
+  estonia, finland, france, germany, greece, hungary, ireland, italy,
+  latvia, lithuania, luxembourg, malta, netherlands, poland, portugal,
+  romania, slovakiaRepublic, slovenia, spain, sweden,
+  unitedKingdom, switzerland, norway,
+} from 'jsvat';
+
+// Format and check-digit rules per country (jsvat). Only the countries we
+// accept are imported, to keep the checkout bundle small.
+const LOCAL_RULES = [
+  austria, belgium, bulgaria, croatia, cyprus, czechRepublic, denmark,
+  estonia, finland, france, germany, greece, hungary, ireland, italy,
+  latvia, lithuania, luxembourg, malta, netherlands, poland, portugal,
+  romania, slovakiaRepublic, slovenia, spain, sweden,
+  unitedKingdom, switzerland, norway,
+];
 
 const VAT_METAFIELD_NAMESPACE = '$app:vat-verify';
 const VAT_NUMBER_KEY = 'vat_number';
@@ -42,6 +60,25 @@ function normalizeVatNumber(value) {
 function getCountryCode(normalizedVat) {
   const prefix = normalizedVat.slice(0, 2);
   return /^[A-Z]{2}$/.test(prefix) ? prefix : '';
+}
+
+/**
+ * Offline format + check-digit test, run before any network call.
+ * Returns 'pass', 'fail' or 'unknown' (no local rules for this country).
+ * A 'pass' only means the number is well-formed, never that it is registered:
+ * VIES stays the source of truth.
+ */
+function localCheck(normalizedVat) {
+  // Northern Ireland (XI) numbers follow the UK format, which jsvat knows as GB.
+  const value = normalizedVat.startsWith('XI') ? `GB${normalizedVat.slice(2)}` : normalizedVat;
+
+  try {
+    const result = checkVAT(value, LOCAL_RULES);
+    if (!result.isSupportedCountry) return 'unknown';
+    return result.isValid ? 'pass' : 'fail';
+  } catch {
+    return 'unknown';
+  }
 }
 
 /** Matches "$app:vat-verify" as well as its resolved "app--<id>--vat-verify" form. */
@@ -96,10 +133,12 @@ function Extension() {
       reason: shopify.i18n.translate('vatBlockReason'),
       perform: (result) => {
         if (result.behavior === 'block') {
-          setFieldError(
-            validationStatus === STATUS.invalid
+          // Keep a more specific error (e.g. wrong format) if one is showing.
+          setFieldError((current) =>
+            current ||
+            (validationStatus === STATUS.invalid
               ? shopify.i18n.translate('vatInvalid')
-              : shopify.i18n.translate('vatValidationRequired'),
+              : shopify.i18n.translate('vatValidationRequired')),
           );
         }
       },
@@ -255,6 +294,17 @@ function Extension() {
       setValidationStatus(STATUS.invalid);
       setCheckedVatNumber(normalizedVat);
       setFieldError(shopify.i18n.translate('vatMissingCountryCode'));
+      return;
+    }
+
+    // Catch typos instantly and without an API call, also when VIES is down.
+    if (localCheck(normalizedVat) === 'fail') {
+      requestId.current += 1;
+      setValidationStatus(STATUS.invalid);
+      setCheckedVatNumber(normalizedVat);
+      setCompanyName('');
+      setFieldError(shopify.i18n.translate('vatInvalidFormat'));
+      await saveVat(null);
       return;
     }
 

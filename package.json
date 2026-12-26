@@ -28,6 +28,7 @@
     "@shopify/ui-extensions": "2026.4.x",
     "gadget-server": "link:.gadget/server",
     "isbot": "^5.1.0",
+    "jsvat": "^2.5.4",
     "preact": "^10.10.x",
     "react": "^19.1.2",
     "react-dom": "^19.1.2",
