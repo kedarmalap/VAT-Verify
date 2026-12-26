@@ -718,10 +718,10 @@
   resolved "https://registry.yarnpkg.com/@shopify/polaris-icons/-/polaris-icons-9.3.1.tgz#945aff6632c70a8086ca62d99c2e68257ea59e5a"
   integrity sha512-16BIFAT93LJ8X4YRXz5cR9ZPHeErMg3DYS0gyTPNPkd0E5IBPoTxPINjn2b4Mr9Sc1x4RfI4AqPcV8ut0D1J5w==
 
-"@shopify/polaris-types@1.0.1":
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/@shopify/polaris-types/-/polaris-types-1.0.1.tgz#8df6a07a36ca26cdeef0f37eab8a6f0e2d5e7078"
-  integrity sha512-BZs47atXnaOVqFrCfTeXc6Vz8Vk8Vpj9o3nx/lYTvy9i4pPvd4K4mRKIhjrer2NWITCMvY6+nZ6GE1I9Qfq4rQ==
+"@shopify/polaris-types@2.0.0":
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/@shopify/polaris-types/-/polaris-types-2.0.0.tgz#08cfe620de30de7f6cb36a6b22f98ff7c21d4a87"
+  integrity sha512-G1nv58jrTVvR07cBzIybtM66/wFykUyyBab4WSncV08ZmWamPfbs6bv3c0wC4UTDz4f2V0et0HbqLsBH8ZkJCQ==
 
 "@shopify/ui-extensions@2026.4.x":
   version "2026.4.0"
